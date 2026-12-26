@@ -2,7 +2,7 @@
 
 Counter-Strike 2 (CS2) oyunundaki C4 bomba olaylarını gerçek dünyaya taşıyan, **Arduino Uno**, **kırmızı LED**, **pasif buzzer** ve **16x2 I2C LCD ekran** kullanan açık kaynaklı donanım projesidir.
 
-> **Canlı Etkileşimli Demo:** [Tarayıcıda Simülatörü Başlat (GitHub Pages)](https://MehmetSelimYildirim.github.io/cs2-arduino-bomba-zamanlayici/)
+> **Canlı Etkileşimli Demo:** [Tarayıcıda Simülatörü Başlat (GitHub Pages)](https://MehmetSelimYildirim.github.io/CS2-Arduino-Bomb-Timer/)
 >
 > *(GitHub `README.md` içinde güvenlik sebebiyle JavaScript ve ses çalıştırmaz. Depodaki [`docs/index.html`](docs/index.html) dosyasını GitHub Pages üzerinden yayınladığınızda, yukarıdaki bağlantıdan gerçek sesli simülatörü doğrudan açabilirsiniz.)*
 
@@ -123,7 +123,7 @@ pip install -r requirements.txt
 ## Depo Klasör Yapısı
 
 ```text
-cs2-arduino-bomba-zamanlayici/
+CS2-Arduino-Bomb-Timer/
 ├── arduino/
 │   └── cs2_bomba_zamanlayici/
 │       └── cs2_bomba_zamanlayici.ino   # Arduino Uno ana kodu
@@ -146,7 +146,7 @@ cs2-arduino-bomba-zamanlayici/
 1. GitHub deponuzda **Settings > Pages** bölümüne gidin.
 2. **Build and deployment > Source** kısmını **Deploy from a branch** olarak seçin.
 3. Dalı **main**, klasörü **/docs** seçip **Save** butonuna tıklayın.
-4. 1–2 dakika içinde [https://MehmetSelimYildirim.github.io/cs2-arduino-bomba-zamanlayici/](https://MehmetSelimYildirim.github.io/cs2-arduino-bomba-zamanlayici/) adresinde canlı demo açılacaktır.
+4. 1–2 dakika içinde [https://MehmetSelimYildirim.github.io/CS2-Arduino-Bomb-Timer/](https://MehmetSelimYildirim.github.io/CS2-Arduino-Bomb-Timer/) adresinde canlı demo açılacaktır.
 
 ---
 
