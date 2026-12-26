@@ -139,17 +139,6 @@ CS2-Arduino-Bomb-Timer/
 └── README.md
 ```
 
----
-
-## Canlı Demoyu GitHub Pages'te Yayınlama
-
-1. GitHub deponuzda **Settings > Pages** bölümüne gidin.
-2. **Build and deployment > Source** kısmını **Deploy from a branch** olarak seçin.
-3. Dalı **main**, klasörü **/docs** seçip **Save** butonuna tıklayın.
-4. 1–2 dakika içinde [https://MehmetSelimYildirim.github.io/CS2-Arduino-Bomb-Timer/](https://MehmetSelimYildirim.github.io/CS2-Arduino-Bomb-Timer/) adresinde canlı demo açılacaktır.
-
----
-
 ## Sorun Giderme
 
 - **LCD ekran ışığı yanıyor ama yazı görünmüyorsa:** LCD arkasındaki mavi potansiyometreyi (kontrast vidasını) küçük bir tornavida ile çevirin. Hâlâ yazı gelmezse `.ino` dosyasındaki `0x27` adresini `0x3F` yapıp tekrar yükleyin.
