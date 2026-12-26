@@ -2,7 +2,7 @@
 
 Counter-Strike 2 (CS2) oyunundaki C4 bomba olaylarını gerçek dünyaya taşıyan, **Arduino Uno**, **kırmızı LED**, **pasif buzzer** ve **16x2 I2C LCD ekran** kullanan açık kaynaklı donanım projesidir.
 
-> **Canlı Etkileşimli Demo:** [Tarayıcıda Simülatörü Başlat (GitHub Pages)](https://MehmetSelimYildirim.github.io/CS2-Arduino-Bomb-Timer/)
+> **Canlı Etkileşimli Demo:** [Tarayıcıda Simülatörü Başlat (GitHub Pages)](https://mehmetselimyildirim.github.io/CS2-Arduino-Bomb-Timer/)
 >
 > *(GitHub `README.md` içinde güvenlik sebebiyle JavaScript ve ses çalıştırmaz. Depodaki [`docs/index.html`](docs/index.html) dosyasını GitHub Pages üzerinden yayınladığınızda, yukarıdaki bağlantıdan gerçek sesli simülatörü doğrudan açabilirsiniz.)*
 
