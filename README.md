@@ -1,5 +1,7 @@
+<img width="1376" height="768" alt="image" src="https://github.com/user-attachments/assets/ad855549-3cca-4739-b007-1b94958e6f0c" />
+
 # CS2 Arduino Bomba Zamanlayıcısı
-<img width="1376" height="768" alt="image" src="https://github.com/user-attachments/assets/494b3cf0-0ac8-4639-bd4e-eca8c2be8f7d" />
+
 
 Counter-Strike 2 (CS2) oyunundaki C4 bomba olaylarını gerçek dünyaya taşıyan, **Arduino Uno**, **kırmızı LED**, **pasif buzzer** ve **16x2 I2C LCD ekran** kullanan açık kaynaklı donanım projesidir.
 
