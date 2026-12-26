@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS2 Arduino Bomba Zamanlayıcısı — Etkileşimli Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #d97706;
+      --red: #dc2626;
+      --green: #059669;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 20px; margin: 0; }
+    .status {
+      font-size: 13px;
+      color: #fde68a;
+      font-weight: 600;
+    }
+    .lcd-wrap {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .lcd-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .lcd {
+      background: linear-gradient(180deg, #689f38 0%, #558b2f 100%);
+      border: 4px solid #1e293b;
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #091103;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.35;
+    }
+    .hw-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 560px) {
+      .hw-row { grid-template-columns: 1fr; }
+    }
+    .hw-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hw-title { font-size: 14px; font-weight: 600; }
+    .hw-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .led {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: #450a0a;
+      border: 2px solid #7f1d1d;
+      flex-shrink: 0;
+    }
+    .led.on {
+      background: #ef4444;
+      border-color: #fecaca;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.95);
+    }
+    .buzzer {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: #020617;
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .buzzer.on { border-color: #fbbf24; }
+    .buzzer-dot { width: 10px; height: 10px; border-radius: 999px; background: #475569; }
+    .buzzer.on .buzzer-dot { background: #fbbf24; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    button {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #fff;
+      background: #334155;
+    }
+    button:hover { filter: brightness(1.1); }
+    .btn-plant { background: var(--amber); }
+    .btn-defuse { background: var(--green); }
+    .btn-explode { background: var(--red); }
+    .serial {
+      margin-top: 18px;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <div>
+        <h1>CS2 Arduino Bomba Zamanlayıcısı</h1>
+        <div id="statusText" class="status">Bekleme Modu (Yeni Raund Hazır)</div>
+      </div>
+      <button id="muteBtn" type="button">Ses: Açık</button>
+    </div>
+
+    <div class="lcd-wrap">
+      <div class="lcd-label">
+        <span>16x2 I2C LCD (0x27)</span>
+        <span>ARDUINO UNO R3 · 115200 BAUD</span>
+      </div>
+      <div id="lcd" class="lcd">   CS2 HAZIR    
+BOMBA BEKLENIYOR</div>
+    </div>
+
+    <div class="hw-row">
+      <div class="hw-box">
+        <div>
+          <div class="hw-title">Kırmızı LED (Pin D8)</div>
+          <div id="ledSub" class="hw-sub">Durum: Sönük</div>
+        </div>
+        <div id="led" class="led"></div>
+      </div>
+      <div class="hw-box">
+        <div>
+          <div class="hw-title">Pasif Buzzer (Pin D9)</div>
+          <div id="buzzerSub" class="hw-sub">Durum: Sessiz</div>
+        </div>
+        <div id="buzzer" class="buzzer"><div class="buzzer-dot"></div></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="plant40" class="btn-plant" type="button">Bomba Kur (40 sn)</button>
+      <button id="plant13" type="button">Son 13 sn Testi</button>
+      <button id="defuseBtn" class="btn-defuse" type="button">Bombayı Çöz</button>
+      <button id="explodeBtn" class="btn-explode" type="button">Patlat (BOOM)</button>
+      <button id="idleBtn" type="button">Yeni Raund</button>
+    </div>
+
+    <div id="serialLog" class="serial">Seri Port Çıktısı: IDLE</div>
+  </main>
+
+  <script>
+    let state = "idle";
+    let remaining = 40;
+    let soundOn = true;
+    let audioCtx = null;
+    let countTimer = null;
+    let pulseTimer = null;
+
+    const lcdEl = document.getElementById("lcd");
+    const statusEl = document.getElementById("statusText");
+    const ledEl = document.getElementById("led");
+    const ledSub = document.getElementById("ledSub");
+    const buzzerEl = document.getElementById("buzzer");
+    const buzzerSub = document.getElementById("buzzerSub");
+    const serialEl = document.getElementById("serialLog");
+    const muteBtn = document.getElementById("muteBtn");
+
+    function pad16(text) {
+      return text.slice(0, 16).padEnd(16, " ");
+    }
+
+    function setLCD(l1, l2) {
+      lcdEl.textContent = pad16(l1) + "\n" + pad16(l2);
+    }
+
+    function setLED(on) {
+      ledEl.classList.toggle("on", on);
+      ledSub.textContent = on ? "Durum: Yanıyor (HIGH)" : "Durum: Sönük (LOW)";
+    }
+
+    function setBuzzerVisual(on, label) {
+      buzzerEl.classList.toggle("on", on);
+      buzzerSub.textContent = label || (on ? "Durum: Aktif" : "Durum: Sessiz");
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, ms) {
+      if (!soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.06, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ms / 1000);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + ms / 1000);
+    }
+
+    function playExplosion() {
+      if (!soundOn) return;
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(40, now + 1.5);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.004, now + 1.65);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.68);
+    }
+
+    function playDefuse() {
+      playTone(523, 180);
+      setTimeout(() => { if (state === "defused") playTone(784, 380); }, 230);
+    }
+
+    function clearTimers() {
+      clearInterval(countTimer);
+      clearTimeout(pulseTimer);
+    }
+
+    function updatePlantedLCD() {
+      const urgent = remaining <= 10;
+      setLCD(urgent ? "!! SON 10 SN !! " : "BOMBA KURULDU!  ", "KALAN SURE: " + String(remaining).padStart(2, " ") + "sn");
+      statusEl.textContent = urgent ? "Kritik Geri Sayım (Son 10 Saniye)" : "Bomba Kuruldu (Geri Sayım Aktif)";
+    }
+
+    function startPulse() {
+      if (state !== "planted") return;
+      const urgent = remaining <= 10;
+      const interval = urgent ? (remaining <= 3 ? 140 : 250) : 1000;
+      const dur = urgent ? 55 : 90;
+      const freq = urgent ? 2850 : 2400;
+
+      setLED(true);
+      setBuzzerVisual(true, urgent ? "Hızlı Bip (" + freq + " Hz)" : "Normal Bip (" + freq + " Hz)");
+      playTone(freq, dur);
+
+      setTimeout(() => {
+        if (state === "planted") {
+          setLED(false);
+          setBuzzerVisual(false, "Durum: Sessiz");
+        }
+      }, dur);
+
+      pulseTimer = setTimeout(startPulse, interval);
+    }
+
+    function plantBomb(sec) {
+      ensureAudio();
+      clearTimers();
+      state = "planted";
+      remaining = sec;
+      serialEl.textContent = "Seri Port Çıktısı: PLANTED:" + sec;
+      updatePlantedLCD();
+      startPulse();
+      countTimer = setInterval(() => {
+        remaining--;
+        if (remaining <= 0) {
+          explodeBomb();
+          return;
+        }
+        serialEl.textContent = "Seri Port Çıktısı: TICK:" + remaining;
+        updatePlantedLCD();
+      }, 1000);
+    }
+
+    function explodeBomb() {
+      ensureAudio();
+      clearTimers();
+      state = "exploded";
+      setLCD(" BOMBA PATLADI  ", "  RAUND BITTI   ");
+      statusEl.textContent = "Bomba Patladı (BOOM! Efekti)";
+      serialEl.textContent = "Seri Port Çıktısı: EXPLODED";
+      setBuzzerVisual(true, "BOOM! (40–190 Hz)");
+      playExplosion();
+      let count = 0;
+      const flash = setInterval(() => {
+        setLED(count % 2 === 0);
+        count++;
+        if (count > 16 || state !== "exploded") {
+          clearInterval(flash);
+          setLED(false);
+          setBuzzerVisual(false, "Durum: Sessiz");
+        }
+      }, 90);
+    }
+
+    function defuseBomb() {
+      ensureAudio();
+      clearTimers();
+      state = "defused";
+      setLED(false);
+      setLCD(" BOMBA ÇÖZÜLDÜ  ", "   CT KAZANDI   ");
+      statusEl.textContent = "Bomba Çözüldü (İki Notalı Başarı Sesi)";
+      serialEl.textContent = "Seri Port Çıktısı: DEFUSED";
+      setBuzzerVisual(true, "Başarı Melodisi (523 → 784 Hz)");
+      playDefuse();
+      setTimeout(() => setBuzzerVisual(false, "Durum: Sessiz"), 620);
+    }
+
+    function resetIdle() {
+      clearTimers();
+      state = "idle";
+      remaining = 40;
+      setLED(false);
+      setBuzzerVisual(false, "Durum: Sessiz");
+      setLCD("   CS2 HAZIR    ", "BOMBA BEKLENIYOR");
+      statusEl.textContent = "Bekleme Modu (Yeni Raund Hazır)";
+      serialEl.textContent = "Seri Port Çıktısı: IDLE";
+    }
+
+    muteBtn.addEventListener("click", () => {
+      ensureAudio();
+      soundOn = !soundOn;
+      muteBtn.textContent = soundOn ? "Ses: Açık" : "Ses: Kapalı";
+    });
+    document.getElementById("plant40").addEventListener("click", () => plantBomb(40));
+    document.getElementById("plant13").addEventListener("click", () => plantBomb(13));
+    document.getElementById("defuseBtn").addEventListener("click", defuseBomb);
+    document.getElementById("explodeBtn").addEventListener("click", explodeBomb);
+    document.getElementById("idleBtn").addEventListener("click", resetIdle);
+  </script>
+</body>
+</html>
